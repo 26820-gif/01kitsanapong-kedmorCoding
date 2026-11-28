@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แอป PWA ของฉัน</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>สวัสดี PWA บนมือถือ</h1>
+  <p>ทดสอบเปิดใช้งานและติดตั้งลงหน้าจอหลัก</p>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => console.log('Service Worker พร้อมใช้งาน'))
+          .catch(err => console.error('ผิดพลาด:', err));
+      });
+    }
+  </script>
+</body>
+</html>
