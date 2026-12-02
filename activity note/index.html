@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#378b82" />
+  <title>Activity Note</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:," />
+
+  <style>
+    :root {
+      --teal: #378b82;
+      --teal-dark: #2c726a;
+      --teal-soft: #dff7ee;
+      --teal-text: #16655c;
+      --dot-green: #22c55e;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-btn: 0 6px 14px rgba(55, 139, 130, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: #eef2f5;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ---------- แถบด้านบนหน้าหลัก ---------- */
+    .top-header {
+      background: var(--surface);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .btn-add-pill {
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-add-pill:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-add-pill:active {
+      transform: scale(0.97);
+    }
+
+    .btn-add-pill .plus {
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-info {
+      text-align: right;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot-green);
+      display: inline-block;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-settings {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #374151;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-settings:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-settings:active {
+      transform: rotate(30deg);
+    }
+
+    /* ---------- ส่วนเนื้อหาหน้าหลัก ---------- */
+    .main-content {
+      padding: 20px 18px 80px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .count-badge {
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1.5px dashed #d1d5db;
+      border-radius: 18px;
+      padding: 38px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .activity-card {
+      background: var(--surface);
+      border: 1px solid #edf0f3;
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .activity-card.expanded {
+      border-color: #b7e4dc;
+      box-shadow: 0 8px 22px rgba(55, 139, 130, 0.12);
+    }
+
+    .activity-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .activity-row:hover {
+      background: #fafbfc;
+    }
+
+    .tab-badge {
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .activity-summary {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .activity-card.expanded .activity-title {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .activity-meta {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron-icon {
+      color: #9ca3af;
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .activity-card.expanded .chevron-icon {
+      transform: rotate(90deg);
+      color: var(--teal);
+    }
+
+    .activity-details-panel {
+      display: none;
+      border-top: 1px solid #f1f5f9;
+      background: #fafcfc;
+      padding: 14px 16px 16px;
+    }
+
+    .activity-card.expanded .activity-details-panel {
+      display: block;
+    }
+
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-text);
+      margin-bottom: 6px;
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.6;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .detail-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-delete {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-scroll-btn {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      color: #374151;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9;
+    }
+
+    /* ---------- หน้าเพิ่มกิจกรรม ---------- */
+    .add-header {
+      background: var(--surface);
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .add-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .btn-back {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid #edf0f3;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .field-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .field-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .link-edit-presets {
+      background: none;
+      border: none;
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .dmy-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-text);
+      margin: 10px 0 6px;
+    }
+
+    .dmy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .dmy-grid input {
+      width: 100%;
+      padding: 10px 6px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      background: #f9fafb;
+      outline: none;
+    }
+
+    .dmy-grid input:focus {
+      background: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .preset-btn {
+      min-height: 64px;
+      padding: 8px 6px;
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      word-break: break-word;
+      transition: all 0.15s ease;
+    }
+
+    .preset-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #4b5563;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preset-btn.selected {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .preset-btn.selected .preset-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .custom-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .custom-wrap.visible {
+      display: block;
+    }
+
+    .input-box,
+    .textarea-box {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      font-family: inherit;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      background: #f9fafb;
+      outline: none;
+    }
+
+    .input-box:focus,
+    .textarea-box:focus {
+      background: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .textarea-box {
+      min-height: 86px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+
+    .btn-save {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--teal);
+      border: none;
+      border-radius: 14px;
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      background: var(--teal-dark);
+    }
+
+    /* ---------- โมดอลตั้งค่ากิจกรรมที่ทำบ่อย (สูงสุด 8 ปุ่ม) ---------- */
+    .settings-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .settings-modal.open {
+      display: flex;
+    }
+
+    .settings-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .settings-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn-x {
+      background: #f3f4f6;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .settings-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .settings-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .slot-counter {
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preset-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .preset-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .preset-edit-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1.5px solid #d1d5db;
+      border-radius: 11px;
+      background: #f9fafb;
+      outline: none;
+    }
+
+    .preset-edit-row input:focus {
+      background: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .btn-remove-slot {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-slot:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-add-slot {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 16px;
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      border: 1.5px dashed var(--teal);
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-add-slot:hover:not(:disabled) {
+      background: #c8f1e2;
+    }
+
+    .btn-add-slot:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .settings-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-reset-presets {
+      flex: 1;
+      padding: 11px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save-presets {
+      flex: 1.5;
+      padding: 11px;
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================= หน้าหลัก ================= -->
+    <section id="homeScreen" class="screen active">
+      <header class="top-header">
+        <button id="goToAddBtn" class="btn-add-pill" type="button">
+          <span class="plus">+</span>
+          <span>เพิ่มกิจกรรม</span>
+        </button>
+
+        <div class="header-right">
+          <div class="brand-info">
+            <h1 class="brand-title">
+              <span>Activity Note</span>
+              <span class="status-dot" title="พร้อมใช้งานแบบออฟไลน์"></span>
+            </h1>
+            <p class="brand-sub">หน้าหลัก · กลุ่ม 6</p>
+          </div>
+
+          <button id="openSettingsBtn" class="btn-settings" type="button" aria-label="ตั้งค่าปุ่มกิจกรรม" title="ตั้งค่าปุ่มกิจกรรม (สูงสุด 8 ปุ่ม)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="section-header-row">
+          <h2 class="section-heading">รายการกิจกรรมที่บันทึกไว้</h2>
+          <span id="countBadge" class="count-badge">0 รายการ</span>
+        </div>
+
+        <div id="activityList" class="activity-list"></div>
+
+        <div id="emptyBox" class="empty-box">
+          ยังไม่มีรายการกิจกรรมที่บันทึกไว้<br />
+          กดปุ่ม <strong>+ เพิ่มกิจกรรม</strong> ด้านบนซ้ายเพื่อเริ่มต้น
+        </div>
+      </main>
+
+      <button id="scrollBottomBtn" class="bottom-scroll-btn" type="button" aria-label="เลื่อนลงด้านล่าง">
+        ↓
+      </button>
+    </section>
+
+    <!-- ================= หน้าเพิ่มกิจกรรม ================= -->
+    <section id="addScreen" class="screen">
+      <header class="add-header">
+        <h2>เพิ่มกิจกรรม</h2>
+        <button id="backHomeBtn" class="btn-back" type="button">← กลับหน้าหลัก</button>
+      </header>
+
+      <div class="main-content">
+        <form id="activityForm">
+          <div class="form-card">
+            <label class="field-title">วันที่</label>
+            <div class="dmy-labels">
+              <span>D (วัน)</span>
+              <span>M (เดือน)</span>
+              <span>Y (ปี)</span>
+            </div>
+            <div class="dmy-grid">
+              <input id="dayInput" type="number" min="1" max="31" placeholder="วัน" required />
+              <input id="monthInput" type="number" min="1" max="12" placeholder="เดือน" required />
+              <input id="yearInput" type="number" min="2000" max="2600" placeholder="ปี" required />
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="field-header-row">
+              <label class="field-title">เลือกกิจกรรม</label>
+              <button id="quickEditPresetsBtn" class="link-edit-presets" type="button">⚙️ จัดการปุ่ม (สูงสุด 8)</button>
+            </div>
+
+            <div id="presetGrid" class="preset-grid"></div>
+
+            <div id="customWrap" class="custom-wrap">
+              <input
+                id="customInput"
+                class="input-box"
+                type="text"
+                placeholder="พิมพ์ชื่อกิจกรรมที่ต้องการ..."
+              />
+            </div>
+          </div>
+
+          <div class="form-card">
+            <label class="field-title" for="detailInput">รายละเอียด</label>
+            <textarea
+              id="detailInput"
+              class="textarea-box"
+              placeholder="ใส่รายละเอียดเพิ่มเติม..."
+            ></textarea>
+          </div>
+
+          <button class="btn-save" type="submit">บันทึกกิจกรรม</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= โมดอลตั้งค่าปุ่มกิจกรรม (สูงสุด 8 ปุ่ม) ================= -->
+    <div id="settingsModal" class="settings-modal" aria-hidden="true">
+      <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head">
+          <h3 id="settingsTitle">จัดการปุ่มกิจกรรม</h3>
+          <button id="closeSettingsBtn" class="btn-x" type="button" aria-label="ปิด">&times;</button>
+        </div>
+
+        <div class="settings-meta-row">
+          <p class="settings-desc">
+            เริ่มต้นที่ 1 ปุ่ม เพิ่มเองได้สูงสุด 8 ปุ่ม (เหลือไว้อย่างน้อย 1 ปุ่ม)
+          </p>
+          <span id="slotCounter" class="slot-counter">1 / 8 ปุ่ม</span>
+        </div>
+
+        <form id="presetsForm">
+          <div id="presetEditList" class="preset-edit-list"></div>
+
+          <button id="addSlotBtn" class="btn-add-slot" type="button">+ เพิ่มปุ่มกิจกรรม</button>
+
+          <div class="settings-actions">
+            <button id="resetPresetsBtn" class="btn-reset-presets" type="button">รีเซ็ต (1 ปุ่ม)</button>
+            <button class="btn-save-presets" type="submit">บันทึกการตั้งค่า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'activity_note_teal_v1';
+    const PRESETS_STORAGE_KEY = 'activity_note_custom_presets_v2';
+    const MAX_PRESETS = 8;
+    const MIN_PRESETS = 1;
+    const DEFAULT_PRESETS = ['กิจกรรม 1'];
+
+    const homeScreen = document.getElementById('homeScreen');
+    const addScreen = document.getElementById('addScreen');
+    const goToAddBtn = document.getElementById('goToAddBtn');
+    const backHomeBtn = document.getElementById('backHomeBtn');
+    const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+
+    const activityListEl = document.getElementById('activityList');
+    const emptyBoxEl = document.getElementById('emptyBox');
+    const countBadgeEl = document.getElementById('countBadge');
+
+    const activityForm = document.getElementById('activityForm');
+    const dayInput = document.getElementById('dayInput');
+    const monthInput = document.getElementById('monthInput');
+    const yearInput = document.getElementById('yearInput');
+    const presetGridEl = document.getElementById('presetGrid');
+    const customWrap = document.getElementById('customWrap');
+    const customInput = document.getElementById('customInput');
+    const detailInput = document.getElementById('detailInput');
+
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const quickEditPresetsBtn = document.getElementById('quickEditPresetsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const presetsForm = document.getElementById('presetsForm');
+    const presetEditListEl = document.getElementById('presetEditList');
+    const addSlotBtn = document.getElementById('addSlotBtn');
+    const slotCounterEl = document.getElementById('slotCounter');
+    const resetPresetsBtn = document.getElementById('resetPresetsBtn');
+
+    let activities = loadActivities();
+    let presets = loadPresets();
+    let draftPresets = [...presets];
+    let selectedPreset = '';
+
+    function loadActivities() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        console.error('อ่านข้อมูลกิจกรรมไม่สำเร็จ:', err);
+        return [];
+      }
+    }
+
+    function saveActivities() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+    }
+
+    function loadPresets() {
+      try {
+        const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+        if (!raw) return [...DEFAULT_PRESETS];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length >= MIN_PRESETS) {
+          return parsed.slice(0, MAX_PRESETS).map((name, idx) => String(name || `กิจกรรม ${idx + 1}`));
+        }
+        return [...DEFAULT_PRESETS];
+      } catch (err) {
+        console.error('อ่านค่าปุ่มกิจกรรมไม่สำเร็จ:', err);
+        return [...DEFAULT_PRESETS];
+      }
+    }
+
+    function savePresets() {
+      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+    }
+
+    function padTwo(val) {
+      return String(val).padStart(2, '0');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderPresetGrid() {
+      presetGridEl.innerHTML = '';
+
+      presets.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn';
+        if (selectedPreset === label) {
+          btn.classList.add('selected');
+        }
+        btn.innerHTML = `
+          <span class="preset-num">${idx + 1}</span>
+          <span>${escapeHtml(label)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedPreset = label;
+          customWrap.classList.remove('visible');
+          customInput.value = '';
+          renderPresetGrid();
+        });
+        presetGridEl.appendChild(btn);
+      });
+
+      const otherBtn = document.createElement('button');
+      otherBtn.type = 'button';
+      otherBtn.className = 'preset-btn';
+      if (selectedPreset === '__OTHER__') {
+        otherBtn.classList.add('selected');
+      }
+      otherBtn.innerHTML = `
+        <span class="preset-num">+</span>
+        <span>อื่นๆ</span>
+      `;
+      otherBtn.addEventListener('click', () => {
+        selectedPreset = '__OTHER__';
+        renderPresetGrid();
+        customWrap.classList.add('visible');
+        customInput.focus();
+      });
+      presetGridEl.appendChild(otherBtn);
+    }
+
+    function syncDraftFromInputs() {
+      const inputs = presetEditListEl.querySelectorAll('input');
+      if (inputs.length === 0) return;
+      draftPresets = Array.from(inputs).map((inp, idx) => {
+        const val = inp.value.trim();
+        return val || `กิจกรรม ${idx + 1}`;
+      });
+    }
+
+    function renderDraftPresetList() {
+      presetEditListEl.innerHTML = '';
+      slotCounterEl.textContent = `${draftPresets.length} / ${MAX_PRESETS} ปุ่ม`;
+      addSlotBtn.disabled = draftPresets.length >= MAX_PRESETS;
+      addSlotBtn.textContent = draftPresets.length >= MAX_PRESETS
+        ? `ครบจำนวนสูงสุดแล้ว (${MAX_PRESETS}/${MAX_PRESETS} ปุ่ม)`
+        : '+ เพิ่มปุ่มกิจกรรม';
+
+      draftPresets.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'preset-edit-row';
+        row.innerHTML = `
+          <span class="slot-badge">${idx + 1}</span>
+          <input type="text" data-slot="${idx}" value="${escapeHtml(item)}" placeholder="ชื่อกิจกรรมที่ ${idx + 1}" required />
+          <button type="button" class="btn-remove-slot" data-remove="${idx}" aria-label="ลบปุ่มที่ ${idx + 1}" ${draftPresets.length <= MIN_PRESETS ? 'disabled' : ''}>✕</button>
+        `;
+
+        const inputEl = row.querySelector('input');
+        inputEl.addEventListener('input', () => {
+          draftPresets[idx] = inputEl.value;
+        });
+
+        const removeBtn = row.querySelector('.btn-remove-slot');
+        removeBtn.addEventListener('click', () => {
+          if (draftPresets.length <= MIN_PRESETS) return;
+          draftPresets.splice(idx, 1);
+          renderDraftPresetList();
+        });
+
+        presetEditListEl.appendChild(row);
+      });
+    }
+
+    function openSettingsModal() {
+      draftPresets = [...presets];
+      renderDraftPresetList();
+      settingsModal.classList.add('open');
+      settingsModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.remove('open');
+      settingsModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function showHomeScreen() {
+      addScreen.classList.remove('active');
+      homeScreen.classList.add('active');
+      scrollBottomBtn.style.display = 'flex';
+    }
+
+    function showAddScreen() {
+      const now = new Date();
+      dayInput.value = now.getDate();
+      monthInput.value = now.getMonth() + 1;
+      yearInput.value = now.getFullYear() + 543;
+
+      selectedPreset = '';
+      customWrap.classList.remove('visible');
+      customInput.value = '';
+      detailInput.value = '';
+      renderPresetGrid();
+
+      homeScreen.classList.remove('active');
+      addScreen.classList.add('active');
+      scrollBottomBtn.style.display = 'none';
+    }
+
+    function renderActivities() {
+      activityListEl.innerHTML = '';
+      countBadgeEl.textContent = `${activities.length} รายการ`;
+
+      if (activities.length === 0) {
+        emptyBoxEl.style.display = 'block';
+        return;
+      }
+
+      emptyBoxEl.style.display = 'none';
+
+      activities.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'activity-card';
+
+        const dateStr = `${padTwo(item.day)} / ${padTwo(item.month)} / ${item.year}`;
+        const previewDetail = item.detail ? ` · ${item.detail}` : '';
+        const fullDetail = item.detail ? item.detail : 'ไม่มีรายละเอียดเพิ่มเติม';
+
+        card.innerHTML = `
+          <button class="activity-row" type="button" aria-expanded="false">
+            <span class="tab-badge">แถบ ${index + 1}</span>
+            <div class="activity-summary">
+              <h3 class="activity-title">${escapeHtml(item.title)}</h3>
+              <p class="activity-meta">
+                <span>📅 ${escapeHtml(dateStr)}${escapeHtml(previewDetail)}</span>
+              </p>
+            </div>
+            <span class="chevron-icon">›</span>
+          </button>
+
+          <div class="activity-details-panel">
+            <div class="detail-label">รายละเอียดกิจกรรม (วันที่ ${escapeHtml(dateStr)})</div>
+            <p class="detail-body">${escapeHtml(fullDetail)}</p>
+            <div class="detail-footer">
+              <button class="btn-delete" type="button">ลบรายการ</button>
+            </div>
+          </div>
+        `;
+
+        const rowBtn = card.querySelector('.activity-row');
+        rowBtn.addEventListener('click', () => {
+          const isOpen = card.classList.toggle('expanded');
+          rowBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        const delBtn = card.querySelector('.btn-delete');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activities = activities.filter((act) => act.id !== item.id);
+          saveActivities();
+          renderActivities();
+        });
+
+        activityListEl.appendChild(card);
+      });
+    }
+
+    goToAddBtn.addEventListener('click', showAddScreen);
+    backHomeBtn.addEventListener('click', showHomeScreen);
+
+    scrollBottomBtn.addEventListener('click', () => {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    });
+
+    openSettingsBtn.addEventListener('click', openSettingsModal);
+    quickEditPresetsBtn.addEventListener('click', openSettingsModal);
+    closeSettingsBtn.addEventListener('click', closeSettingsModal);
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        closeSettingsModal();
+      }
+    });
+
+    addSlotBtn.addEventListener('click', () => {
+      syncDraftFromInputs();
+      if (draftPresets.length >= MAX_PRESETS) return;
+      const nextNum = draftPresets.length + 1;
+      draftPresets.push(`กิจกรรม ${nextNum}`);
+      renderDraftPresetList();
+      const newInput = presetEditListEl.querySelector(`input[data-slot="${draftPresets.length - 1}"]`);
+      if (newInput) {
+        newInput.focus();
+        newInput.select();
+      }
+    });
+
+    resetPresetsBtn.addEventListener('click', () => {
+      draftPresets = [...DEFAULT_PRESETS];
+      renderDraftPresetList();
+    });
+
+    presetsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      syncDraftFromInputs();
+      presets = draftPresets.slice(0, MAX_PRESETS).map((val, idx) => val.trim() || `กิจกรรม ${idx + 1}`);
+      if (presets.length < MIN_PRESETS) {
+        presets = [...DEFAULT_PRESETS];
+      }
+      savePresets();
+
+      if (selectedPreset && selectedPreset !== '__OTHER__' && !presets.includes(selectedPreset)) {
+        selectedPreset = '';
+      }
+
+      renderPresetGrid();
+      closeSettingsModal();
+    });
+
+    activityForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const day = dayInput.value.trim();
+      const month = monthInput.value.trim();
+      const year = yearInput.value.trim();
+
+      if (!day || !month || !year) {
+        alert('กรุณากรอกวันที่ D / M / Y ให้ครบ');
+        return;
+      }
+
+      if (!selectedPreset) {
+        alert('กรุณากดเลือกกิจกรรมหรือกด "อื่นๆ"');
+        return;
+      }
+
+      let finalTitle = selectedPreset;
+      if (selectedPreset === '__OTHER__') {
+        finalTitle = customInput.value.trim();
+        if (!finalTitle) {
+          alert('กรุณาพิมพ์ชื่อกิจกรรมในช่อง "อื่นๆ"');
+          customInput.focus();
+          return;
+        }
+      }
+
+      activities.unshift({
+        id: String(Date.now()),
+        title: finalTitle,
+        day,
+        month,
+        year,
+        detail: detailInput.value.trim()
+      });
+
+      saveActivities();
+      renderActivities();
+      showHomeScreen();
+    });
+
+    renderPresetGrid();
+    renderActivities();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker ลงทะเบียนสำเร็จ'))
+          .catch((err) => console.error('ลงทะเบียนล้มเหลว:', err));
+      });
+    }
+  </script>
+</body>
+</html>
